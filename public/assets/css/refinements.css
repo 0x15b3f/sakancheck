@@ -1,0 +1,54 @@
+/* Version 2 refinements */
+.brand-logo{width:170px;height:54px;object-fit:contain;display:block}
+.topbar .brand{display:flex;align-items:center;min-width:170px}
+.footer .brand-logo{width:150px;height:58px}
+.top-links.open{display:flex!important;position:absolute;top:72px;right:16px;left:16px;z-index:50;background:#fff;padding:18px;border-radius:14px;box-shadow:0 12px 32px #1233;flex-direction:column;gap:14px}
+.inspect-check{width:100%;min-height:42px;border:1px solid #d8e2e8;border-radius:8px;padding:8px;background:#fff;font:inherit}
+.inspect-item-note{width:100%;margin-top:6px}
+.status.no{background:#fde9e9;color:#a52b2b}
+@media(max-width:760px){.brand-logo{width:125px;height:48px}.top-links{display:none}.top-actions{gap:5px}.top-actions .btn{padding:8px 10px;font-size:12px}}
+.password-rules{background:#f3f8fb;border:1px solid #d7e8ee;border-radius:10px;padding:10px 14px;margin:-4px 0 14px;color:#263e52;font-size:13px;line-height:1.8}.password-rules ul{margin:5px 0 0;padding-right:20px}.password-rules li{margin:1px 0}
+/* تنبيه الصور الافتراضية التوضيحية */
+.property-img{position:relative}
+.image-note{position:absolute;top:12px;right:12px;z-index:2;padding:5px 10px;border-radius:20px;background:rgba(20,30,48,.78);color:#fff;font-size:11px;font-weight:700}
+
+
+[hidden]{display:none!important}
+.property-img .image-note{top:auto;bottom:12px}
+
+/* ===== تحديث ديسمبر 2026: ويدجت الدعم على واتساب + حقول التسجيل الجديدة ===== */
+.support-widget{position:fixed;bottom:20px;right:20px;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.support-fab{display:flex;align-items:center;gap:9px;border:0;border-radius:40px;padding:12px 18px;background:var(--teal);color:#fff;font-weight:800;font-size:13px;font-family:inherit;box-shadow:0 12px 28px #20b8a659;transition:.2s}
+.support-fab:hover{background:#17a291;transform:translateY(-2px)}
+.support-fab-icon{width:22px;height:22px;flex-shrink:0}
+.support-panel{width:min(320px,calc(100vw - 40px));background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 44px #102d4333}
+.support-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.support-head b{color:var(--navy);font-size:15px}
+.support-close{border:0;background:#f2f7f8;color:var(--navy);width:27px;height:27px;border-radius:9px;font-size:12px;font-family:inherit}
+.support-close:hover{background:#e6eef1}
+.support-line{color:var(--muted);font-size:12px;line-height:1.9;margin:0 0 12px}
+.support-number{background:#e9faf6;color:#087f70;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;direction:ltr;text-align:center;letter-spacing:.6px}
+.support-hours{color:var(--muted);font-size:11px;margin:8px 0 14px;text-align:center}
+.support-start{display:block;text-align:center;width:100%}
+.support-note{background:#fff5e6;color:#8a5a08;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.9;margin:12px 0 0}
+.support-dev{display:block;margin-top:7px;font-size:10px;line-height:1.7;color:#9a6a12}
+.support-dev code{display:block;margin-top:4px;background:#ffffffb0;padding:3px 6px;border-radius:5px;direction:ltr;text-align:left;font-size:10px}
+.footer-end{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.footer-support{border:0;background:#ffffff1a;color:#fff;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:700;font-family:inherit;transition:.2s}
+.footer-support:hover{background:#ffffff2e}
+@media(max-width:600px){.support-widget{bottom:14px;right:14px}.support-fab{padding:14px;border-radius:50%}.support-fab-text{display:none}.footer-end{justify-content:center;margin-top:10px}}
+
+/* حقول التسجيل الجديدة */
+.auth-card-wide{width:min(560px,100%)}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.field-hint{color:var(--muted);font-size:10px;margin:4px 0 0;line-height:1.7}
+.field-group{border-top:1px solid var(--line);margin:6px 0 14px;padding-top:14px}
+.field-group-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--navy);font-size:12px;font-weight:800;margin:0 0 10px}
+.field-group-title span{background:#e9faf6;color:#0a9584;border-radius:8px;padding:4px 9px;font-size:11px}
+.field input.invalid,.field select.invalid{border-color:#e08b8b;box-shadow:0 0 0 3px #e08b8b1f}
+.link-row{display:flex;justify-content:flex-start;margin:-6px 0 12px}
+.link-row a{color:var(--teal);font-size:12px;font-weight:800}
+.reset-badge{background:#f3f8fb;border:1px solid #d7e8ee;border-radius:10px;padding:10px 12px;font-size:12px;color:#263e52;margin-bottom:14px}
+.reset-badge b{direction:ltr;display:inline-block;color:var(--navy)}
+.reset-badge .tick{color:#0a9584;font-weight:800}
+@media(max-width:600px){.field-grid{grid-template-columns:1fr}}
