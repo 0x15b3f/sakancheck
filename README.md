@@ -113,3 +113,25 @@ php artisan test
 - التنبيهات تُكتب داخل التطبيق نفسه في جدول `notifications`، ولا تُرسل رسائل بريد أو واتساب من النسخة المحلية.
 - الصور في `public/assets/img` هي صور المشروع الأصلي، وموسومة في الواجهة بأنها توضيحية.
 - رقم دعم واتساب يُضاف من `.env` بمفتاح `SAKAN_SUPPORT_WHATSAPP` (بالصيغة الدولية بدون +)، وبدونه تظهر رسالة أن الدعم سيُتاح قريبًا.
+
+## قاعدة البيانات داخل الريبو
+
+- `database/sakancheck_db.sql` — نسخة كاملة من قاعدة البيانات (كل الجداول + البيانات الجاهزة)، متاخدة بـ mysqldump من MySQL 8.
+- `database/seeded-database.sqlite` — نفس البيانات كملف SQLite جاهز للاستخدام فورًا.
+
+### استيراد على MySQL
+
+```bash
+mysql -u root -p -e "CREATE DATABASE sakancheck_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p sakancheck_db < database/sakancheck_db.sql
+```
+
+بعدها في `.env`: `DB_CONNECTION=mysql` و `DB_DATABASE=sakancheck_db`.
+
+### تشغيل فوري على SQLite
+
+```bash
+cp database/seeded-database.sqlite database/database.sqlite
+```
+
+وفي `.env`: `DB_CONNECTION=sqlite` و `DB_DATABASE` مساره المطلق.
