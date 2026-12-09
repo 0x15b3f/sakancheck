@@ -93,3 +93,25 @@ php artisan test
 - `MAIL_MAILER=log` هو الافتراضي، لذلك أي تشغيل بدون إعداد بريد سيعمل ويضع الرابط في السجل بدل إرساله.
 - لا يوجد حد أقصى لعدد طلبات الاستعادة (throttle) في هذه النسخة؛ كل طلب جديد يبطل الرابط السابق.
 - شكل الصفحات هو نفس تصميم المشروع الأصلي (`base.css` و`responsive.css` و`refinements.css` كما هي)، وكل إضافات الواجهة في `public/assets/css/app-extra.css`.
+
+## قاعدة البيانات داخل الريبو
+
+- `database/sakancheck_auth_db.sql` — نسخة كاملة من قاعدة البيانات (كل الجداول + البيانات الجاهزة)، متاخدة بـ mysqldump من MySQL 8.
+- `database/seeded-database.sqlite` — نفس البيانات كملف SQLite جاهز للاستخدام فورًا.
+
+### استيراد على MySQL
+
+```bash
+mysql -u root -p -e "CREATE DATABASE sakancheck_auth_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p sakancheck_auth_db < database/sakancheck_auth_db.sql
+```
+
+بعدها في `.env`: `DB_CONNECTION=mysql` و `DB_DATABASE=sakancheck_auth_db`.
+
+### تشغيل فوري على SQLite
+
+```bash
+cp database/seeded-database.sqlite database/database.sqlite
+```
+
+وفي `.env`: `DB_CONNECTION=sqlite` و `DB_DATABASE` مساره المطلق.
