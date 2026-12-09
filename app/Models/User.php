@@ -43,31 +43,6 @@ class User extends Authenticatable
         return $this->hasOne(ProjectMembership::class);
     }
 
-    public function properties()
-    {
-        return $this->hasMany(Property::class, 'owner_id');
-    }
-
-    public function bookings()
-    {
-        return $this->hasMany(Booking::class, 'renter_id');
-    }
-
-    public function notifications()
-    {
-        return $this->hasMany(Notification::class);
-    }
-
-    public function unreadNotificationsCount(): int
-    {
-        return $this->notifications()->whereNull('read_at')->count();
-    }
-
-    public function favorites()
-    {
-        return $this->hasMany(Favorite::class);
-    }
-
     public function roleCode(): ?string
     {
         if ($this->relationLoaded('roles')) {
@@ -95,11 +70,6 @@ class User extends Authenticatable
 
     public function homeRoute(): string
     {
-        return match ($this->roleCode()) {
-            'owner' => route('owner.dashboard'),
-            'inspector' => route('inspector.dashboard'),
-            'admin' => route('admin.dashboard'),
-            default => route('dashboard'),
-        };
+        return route('home');
     }
 }

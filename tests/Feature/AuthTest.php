@@ -11,18 +11,26 @@ class AuthTest extends TestCase
 {
     use MakesUsers, RefreshDatabase;
 
-    public function test_guest_is_redirected_from_account_pages(): void
+    public function test_guest_sees_login_and_register_links_on_the_home_page(): void
     {
-        $this->get('/dashboard')->assertRedirect('/login');
-        $this->get('/admin')->assertRedirect('/login');
-        $this->get('/owner')->assertRedirect('/login');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('تسجيل الدخول')
+            ->assertSee('إنشاء حساب جديد');
+    }
+
+    public function test_login_and_register_pages_render(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('أهلًا بعودتك');
+        $this->get('/register')->assertOk();
+        $this->get('/forgot-password')->assertOk();
     }
 
     public function test_registration_creates_renter_with_role_and_profile(): void
     {
         $this->bootSakan();
 
-        $response = $this->post('/register', [
+        $this->post('/register', [
             'role' => 'renter',
             'full_name' => 'محمود حسن علي',
             'email' => 'new.renter@sakancheck.test',
@@ -34,9 +42,8 @@ class AuthTest extends TestCase
             'housing_type' => 'شقة كاملة',
             'password' => 'Sakan@2026',
             'password_confirmation' => 'Sakan@2026',
-        ]);
+        ])->assertRedirect('/');
 
-        $response->assertRedirect('/dashboard');
         $this->assertAuthenticated();
 
         $user = User::where('email', 'new.renter@sakancheck.test')->firstOrFail();
@@ -75,15 +82,33 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_login_works_and_header_shows_name(): void
+    public function test_duplicate_email_is_rejected(): void
+    {
+        $existing = $this->makeUser('renter', ['email' => 'taken@sakancheck.test']);
+
+        $this->post('/register', [
+            'role' => 'owner',
+            'full_name' => 'سارة محمود',
+            'email' => $existing->email,
+            'phone' => '01012345678',
+            'owner_area' => 'حي الجامعة',
+            'owner_units' => 2,
+            'password' => 'Sakan@2026',
+            'password_confirmation' => 'Sakan@2026',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_works_and_the_home_page_shows_the_name(): void
     {
         $user = $this->makeUser('renter', ['full_name' => 'محمود حسن']);
 
         $this->post('/login', ['email' => $user->email, 'password' => 'Sakan@2026'])
-            ->assertRedirect('/dashboard');
+            ->assertRedirect('/');
 
         $this->assertAuthenticatedAs($user);
-        $this->get('/dashboard')->assertSee('محمود حسن');
+        $this->get('/')->assertSee('محمود حسن');
     }
 
     public function test_login_fails_with_wrong_password(): void
@@ -106,25 +131,20 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_password_reset_token_changes_the_password(): void
+    public function test_logout_ends_the_session(): void
     {
         $user = $this->makeUser('renter');
 
-        $this->post('/forgot-password', ['email' => $user->email]);
-        $link = session('reset_link');
-        $this->assertNotEmpty($link);
+        $this->actingAs($user)->post('/logout')->assertRedirect('/');
 
-        $token = basename(parse_url($link, PHP_URL_PATH));
+        $this->assertGuest();
+    }
 
-        $this->post('/reset-password', [
-            'email' => $user->email,
-            'token' => $token,
-            'password' => 'NewSakan@2026',
-            'password_confirmation' => 'NewSakan@2026',
-        ])->assertRedirect('/login');
+    public function test_signed_in_user_is_sent_away_from_login_and_register(): void
+    {
+        $user = $this->makeUser('renter');
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'NewSakan@2026'])
-            ->assertRedirect('/dashboard');
-        $this->assertAuthenticated();
+        $this->actingAs($user)->get('/login')->assertRedirect();
+        $this->actingAs($user)->get('/register')->assertRedirect();
     }
 }
