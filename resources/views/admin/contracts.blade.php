@@ -8,6 +8,7 @@
   <a class="active" href="{{ route('admin.contracts') }}">✎ العقود والمدفوعات</a>
   <a href="{{ route('admin.reviews') }}">★ التقييمات</a>
   <a href="{{ route('admin.users') }}">☺ المستخدمون</a>
+  <a href="{{ route('admin.audit') }}">≡ سجل العمليات</a>
 @endsection
 @section('content')
 <h1>العقود والمدفوعات</h1>

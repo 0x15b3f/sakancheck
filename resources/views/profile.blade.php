@@ -28,4 +28,16 @@
     <div class="full"><button class="btn btn-primary" type="submit">حفظ البيانات</button></div>
   </form>
 </div>
+<div class="panel">
+  <h2 style="font-size:16px;margin-bottom:6px">تغيير كلمة المرور</h2>
+  <div class="sub">٨ أحرف على الأقل، مع حرف إنجليزي كبير ورمز خاص واحد.</div>
+  <form method="POST" action="{{ route('profile.password') }}" class="form-grid">
+    @csrf
+    <div class="field"><label for="current_password">كلمة المرور الحالية</label><input id="current_password" name="current_password" type="password" required></div>
+    <div class="field"><label for="password">كلمة المرور الجديدة</label><input id="password" name="password" type="password" required></div>
+    <div class="field"><label for="password_confirmation">تأكيد كلمة المرور</label><input id="password_confirmation" name="password_confirmation" type="password" required></div>
+    <div class="full"><button class="btn btn-primary" type="submit">تغيير كلمة المرور</button></div>
+  </form>
+</div>
+
 @endsection

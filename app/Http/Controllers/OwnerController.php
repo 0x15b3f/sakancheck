@@ -81,6 +81,11 @@ class OwnerController extends Controller
 
         if ($data['decision'] === 'approve') {
             $booking->update(['booking_status' => 'owner_approved', 'owner_decision_at' => now(), 'decided_by' => $user->id]);
+            \App\Models\Notification::notifyUser(
+                $booking->renter_id,
+                'موافقة المالك على طلب الحجز #'.ar_num($booking->id),
+                'طلبك على «'.$booking->property->title.'» بانتظار اعتماد الإدارة.'
+            );
             $message = 'تمت الموافقة على الطلب، وهو الآن بانتظار اعتماد الإدارة.';
         } else {
             $booking->update([
@@ -89,6 +94,11 @@ class OwnerController extends Controller
                 'decided_by' => $user->id,
                 'rejection_reason' => $data['reason'] ?? 'رفض المالك',
             ]);
+            \App\Models\Notification::notifyUser(
+                $booking->renter_id,
+                'رفض المالك طلب الحجز #'.ar_num($booking->id),
+                'السبب: '.($data['reason'] ?? 'رفض المالك')
+            );
             $message = 'تم رفض الطلب.';
         }
 
@@ -120,6 +130,12 @@ class OwnerController extends Controller
             'terms' => $data['terms'] ?? 'يلتزم الطرفان بشروط الحجز المعتمدة من إدارة المنصة.',
         ]);
         AuditLog::record('contract', $contract->id, 'created', null, ['number' => $contract->contract_number]);
+
+        \App\Models\Notification::notifyUser(
+            $booking->renter_id,
+            'عقد جديد بانتظار توقيعك',
+            'أنشأ المالك العقد '.$contract->contract_number.' لحجز «'.$booking->property->title.'».'
+        );
 
         return back()->with('status', 'تم إنشاء العقد '.$contract->contract_number.' وبانتظار توقيع الطرفين.');
     }

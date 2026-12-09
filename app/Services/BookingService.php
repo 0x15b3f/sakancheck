@@ -51,7 +51,7 @@ class BookingService
                 throw ValidationException::withMessages(['booking_start' => 'يوجد طلب أو حجز نشط متداخل مع نفس الفترة.']);
             }
 
-            return Booking::create([
+            $booking = Booking::create([
                 'property_id' => $locked->id,
                 'renter_id' => $renter->id,
                 'booking_start' => $start,
@@ -60,6 +60,14 @@ class BookingService
                 'notes' => $data['notes'] ?? null,
                 'occupants' => $occupants,
             ]);
+
+            \App\Models\Notification::notifyUser(
+                $locked->owner_id,
+                'طلب حجز جديد على «'.$locked->title.'»',
+                'أرسل '.$renter->full_name.' طلب حجز من '.$start->toDateString().' إلى '.$end->toDateString().'.'
+            );
+
+            return $booking;
         });
     }
 }

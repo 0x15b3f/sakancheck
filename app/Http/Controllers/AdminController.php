@@ -65,6 +65,12 @@ class AdminController extends Controller
 
         AuditLog::record('property', $property->id, 'admin_'.$data['decision'], ['status' => $old], ['status' => $property->property_status]);
 
+        \App\Models\Notification::notifyUser(
+            $property->owner_id,
+            'تحديث حالة الوحدة «'.$property->title.'»',
+            'الحالة الجديدة: '.property_status_label($property->property_status).'.'
+        );
+
         return back()->with('status', 'تم تحديث حالة الوحدة إلى: '.property_status_label($property->property_status));
     }
 
@@ -131,6 +137,12 @@ class AdminController extends Controller
 
         AuditLog::record('booking', $booking->id, 'admin_'.$data['decision'], null, ['status' => $booking->booking_status]);
 
+        \App\Models\Notification::notifyUser(
+            $booking->renter_id,
+            'تحديث حجزك #'.ar_num($booking->id),
+            'الحالة الجديدة: '.booking_status_label($booking->booking_status).'.'
+        );
+
         return back()->with('status', 'تم تحديث حالة الحجز إلى: '.booking_status_label($booking->booking_status));
     }
 
@@ -138,6 +150,21 @@ class AdminController extends Controller
     {
         return view('admin.contracts', [
             'contracts' => Contract::with(['booking.property', 'booking.renter', 'payments'])->latest('id')->get(),
+        ]);
+    }
+
+    public function audit(Request $request)
+    {
+        $entity = $request->query('entity');
+        $query = AuditLog::with('actor')->latest('id');
+        if ($entity) {
+            $query->where('entity_type', $entity);
+        }
+
+        return view('admin.audit', [
+            'logs' => $query->paginate(30)->withQueryString(),
+            'entity' => $entity,
+            'entities' => AuditLog::select('entity_type')->distinct()->orderBy('entity_type')->pluck('entity_type'),
         ]);
     }
 

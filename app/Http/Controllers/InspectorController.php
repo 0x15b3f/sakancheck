@@ -77,6 +77,15 @@ class InspectorController extends Controller
 
         AuditLog::record('inspection', $inspection->id, 'completed', null, ['score' => $data['score']]);
 
+        \App\Models\Notification::notifyUser(
+            $inspection->property->owner_id,
+            'اكتملت معاينة «'.$inspection->property->title.'»',
+            'درجة الفحص '.ar_num($data['score']).' من ١٠٠، والتقرير بانتظار مراجعة الإدارة.'
+        );
+        foreach (\App\Models\User::whereHas('roles', fn ($q) => $q->where('role_code', 'admin'))->pluck('id') as $adminId) {
+            \App\Models\Notification::notifyUser($adminId, 'تقرير معاينة جديد بانتظار المراجعة', 'الوحدة «'.$inspection->property->title.'» جاهزة لقرار الاعتماد.');
+        }
+
         return redirect()->route('inspector.dashboard')->with('status', 'تم إرسال تقرير المعاينة إلى الإدارة.');
     }
 

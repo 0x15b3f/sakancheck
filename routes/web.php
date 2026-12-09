@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InspectorController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PropertyController;
@@ -73,6 +74,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/bookings/{booking}/decision', [AdminController::class, 'decideBooking'])->name('bookings.decision');
     Route::get('/contracts', [AdminController::class, 'contracts'])->name('contracts');
     Route::get('/reviews', [AdminController::class, 'reviews'])->name('reviews');
+    Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
     Route::post('/reviews/{review}/decision', [AdminController::class, 'decideReview'])->name('reviews.decision');
     Route::post('/contracts/{contract}/payments', [ContractController::class, 'storePayment'])->name('payments.store');
     Route::post('/payments/{payment}/paid', [ContractController::class, 'markPaid'])->name('payments.paid');
@@ -82,6 +84,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
+    Route::post('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
     Route::get('/contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
     Route::post('/contracts/{contract}/sign', [ContractController::class, 'sign'])->name('contracts.sign');
 });

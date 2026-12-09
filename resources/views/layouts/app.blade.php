@@ -26,6 +26,8 @@
   </nav>
   <div class="top-actions" id="topActions">
     @auth
+      @php($unreadCount = auth()->user()->unreadNotificationsCount())
+      <a class="btn btn-ghost" href="{{ route('notifications') }}">🔔 {{ $unreadCount > 0 ? ar_num($unreadCount) : 'التنبيهات' }}</a>
       <a class="btn btn-ghost" href="{{ auth()->user()->homeRoute() }}">حسابي</a>
       <span class="who">{{ auth()->user()->full_name }}</span>
       <form method="POST" action="{{ route('logout') }}" class="inline-form">@csrf<button class="btn btn-primary" type="submit">تسجيل الخروج</button></form>

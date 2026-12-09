@@ -53,6 +53,16 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class, 'renter_id');
     }
 
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function unreadNotificationsCount(): int
+    {
+        return $this->notifications()->whereNull('read_at')->count();
+    }
+
     public function favorites()
     {
         return $this->hasMany(Favorite::class);

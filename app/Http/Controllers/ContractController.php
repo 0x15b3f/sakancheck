@@ -40,6 +40,13 @@ class ContractController extends Controller
 
         AuditLog::record('contract', $contract->id, 'signed', null, ['by' => role_label($user->roleCode())]);
 
+        $counterpart = $user->id === $booking->renter_id ? $booking->property->owner_id : $booking->renter_id;
+        \App\Models\Notification::notifyUser(
+            $counterpart,
+            'تم توقيع العقد '.$contract->contract_number,
+            $contract->fresh()->isSigned() ? 'العقد ساري الآن.' : 'بانتظار توقيعك لإتمام العقد.'
+        );
+
         return back()->with('status', 'تم توقيع العقد.');
     }
 

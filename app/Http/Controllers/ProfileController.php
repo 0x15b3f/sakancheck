@@ -45,4 +45,24 @@ class ProfileController extends Controller
 
         return back()->with('status', 'تم تحديث بيانات الحساب.');
     }
+
+    public function password(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[^A-Za-z0-9]/', 'confirmed'],
+        ], [
+            'password.regex' => 'كلمة المرور تحتاج حرفًا إنجليزيًا كبيرًا ورمزًا خاصًا واحدًا على الأقل.',
+            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
+        ], ['current_password' => 'كلمة المرور الحالية', 'password' => 'كلمة المرور الجديدة']);
+
+        if (! \Illuminate\Support\Facades\Hash::check($data['current_password'], $request->user()->password_hash)) {
+            return back()->withErrors(['current_password' => 'كلمة المرور الحالية غير صحيحة.']);
+        }
+
+        $request->user()->forceFill(['password_hash' => \Illuminate\Support\Facades\Hash::make($data['password'])])->save();
+        \App\Models\AuditLog::record('user', $request->user()->id, 'password_changed');
+
+        return back()->with('status', 'تم تغيير كلمة المرور.');
+    }
 }

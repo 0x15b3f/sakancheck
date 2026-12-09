@@ -9,6 +9,8 @@ use App\Models\Payment;
 use App\Models\Project;
 use App\Models\ProjectMembership;
 use App\Models\ProjectProfile;
+use App\Models\AuditLog;
+use App\Models\Notification;
 use App\Models\Property;
 use App\Models\Review;
 use App\Models\Role;
@@ -218,6 +220,38 @@ class DatabaseSeeder extends Seeder
             ['property_id' => $p3->id, 'renter_id' => $renter1->id],
             ['booking_id' => null, 'rating' => 5, 'comment' => 'سكن هادئ ومناسب للمراجعة.', 'review_status' => 'pending']
         );
+
+        foreach ([
+            ['property', $p1->id, 'admin_approve', ['status' => 'pending_review'], ['status' => 'published'], 6],
+            ['property', $p2->id, 'admin_approve', ['status' => 'pending_review'], ['status' => 'published'], 12],
+            ['booking', $bookingConfirmed->id, 'admin_confirm', ['status' => 'owner_approved'], ['status' => 'confirmed'], 4],
+            ['contract', $contract->id, 'created', null, ['number' => $contract->contract_number], 3],
+            ['user', $renter2->id, 'admin_active', ['status' => 'pending'], ['status' => 'active'], 20],
+        ] as [$entityType, $entityId, $action, $old, $new, $daysAgo]) {
+            AuditLog::create([
+                'project_id' => Project::SAKAN,
+                'actor_user_id' => $admin->id,
+                'entity_type' => $entityType,
+                'entity_id' => $entityId,
+                'action' => $action,
+                'old_values' => $old,
+                'new_values' => $new,
+                'ip_address' => '127.0.0.1',
+                'created_at' => now()->subDays($daysAgo),
+            ]);
+        }
+
+        foreach ([
+            [$owner1, 'طلب حجز جديد على «'.$p1->title.'»', 'أرسل محمود حسن طلب حجز بانتظار قرارك.'],
+            [$renter1, 'تمت الموافقة على طلب الحجز', 'وافق المالك على طلبك، وهو الآن بانتظار اعتماد الإدارة.'],
+            [$renter1, 'عقد جديد بانتظار توقيعك', 'أنشأ المالك العقد '.$contract->contract_number.' لحجز «'.$p1->title.'».'],
+            [$admin, 'تقرير معاينة جديد بانتظار المراجعة', 'الوحدة «'.$p2->title.'» جاهزة لقرار الاعتماد.'],
+        ] as [$user, $title, $body]) {
+            Notification::firstOrCreate(
+                ['user_id' => $user->id, 'title' => $title],
+                ['project_id' => Project::SAKAN, 'body' => $body]
+            );
+        }
 
         $this->command?->info('تم تجهيز بيانات السكن الآمن: '.User::count().' مستخدم، '.Property::count().' وحدة، '.Booking::count().' حجز.');
     }
